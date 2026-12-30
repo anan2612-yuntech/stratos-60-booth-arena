@@ -1,0 +1,11 @@
+{
+  "name": "stratos-60-booth-arena",
+  "version": "1.0.0",
+  "description": "STRATOS // 60 — Zero-Wi-Fi 60-Second Esports Booth Reflex & Aim Mini Game with Dual-Monitor Live Broadcast Leaderboard",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRATOS // 60 — Esports Booth Reflex &amp; Aim Arena</title>
+<link rel="stylesheet" href="./styles/booth.css">
+</head>
+<body>
+
+<canvas id="arenaCanvas"></canvas>
+
+<!-- Gameplay HUD -->
+<header class="hud" id="hud">
+  <div class="hud-group">
+    <div class="hud-box">
+      <div class="hud-lbl">Score</div>
+      <div class="hud-val cyan" id="hudScore">0</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-lbl">Combo</div>
+      <div class="hud-val gold" id="hudCombo">1.0x</div>
+    </div>
+  </div>
+
+  <div class="timer-center">
+    <div class="phase-pill" id="hudPhase">PHASE 1 · FLICK CALIBRATION</div>
+    <div class="timer-num" id="hudTimer">60.0s</div>
+    <div class="timer-bar-bg"><div class="timer-bar-fill" id="hudTimerBar"></div></div>
+  </div>
+
+  <div class="hud-group">
+    <div class="hud-box">
+      <div class="hud-lbl">Accuracy</div>
+      <div class="hud-val emerald" id="hudAcc">100%</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-lbl">Last Ping</div>
+      <div class="hud-val" id="hudReact">--</div>
+    </div>
+    <div class="hud-actions">
+      <button class="icon-btn" id="muteBtn">🔊 SFX On</button>
+      <button class="icon-btn" id="abortBtn">↺ Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- Attract / Title Mode -->
+<section class="overlay" id="attractOverlay">
+  <div class="attract-shell">
+    <div class="card">
+      <div class="eyebrow"><span class="pulse-dot"></span> OFFLINE BOOTH READY &bull; ZERO TUTORIAL</div>
+      <h1 class="logo-title">STRATOS <span>// 60</span></h1>
+      <p class="tagline">
+        60 seconds of escalating esports aim, micro-tracking, trigger discipline &amp; reaction-time pressure. Mouse or touch only &mdash; step up, click targets, beat the booth record!
+      </p>
+
+      <div class="legend-grid">
+        <div class="legend-item">
+          <div class="swatch sw-cyan">&#9678;</div>
+          <div><strong>Flick Targets</strong><small>Hit center bullseye for CRIT bonus</small></div>
+        </div>
+        <div class="legend-item">
+          <div class="swatch sw-em">&#8644;</div>
+          <div><strong>Strafe Orbs</strong><small>Moving targets &bull; 1.3&times; precision score</small></div>
+        </div>
+        <div class="legend-item">
+          <div class="swatch sw-gold">&#9889;</div>
+          <div><strong>Reflex &amp; 2X Overdrive</strong><small>Fast reaction ms + clutch multiplier</small></div>
+        </div>
+        <div class="legend-item">
+          <div class="swatch sw-red">&times;</div>
+          <div><strong>Decoy Hazard</strong><small>DON'T SHOOT! Breaks combo (-400)</small></div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn-primary" id="startMainBtn">PLAY 60s BOOTH RUN &rarr;</button>
+        <button class="btn-secondary" id="startExpressBtn">20s Quick Preview</button>
+      </div>
+
+      <div class="sub-tools">
+        <span>Controls: Left-Click or Tap &bull; Press <strong>SPACE</strong> to start</span>
+        <button class="link-btn" id="openMonitorBtn">📺 Open 2nd-Monitor Live Leaderboard</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="mini-board-title">
+        <h2>Booth Top 5</h2>
+        <span style="font-size:11px; color:#34D399; font-weight:800;">● LOCAL OFFLINE</span>
+      </div>
+      <ul class="board-list" id="miniBoardList"></ul>
+      <div style="margin-top:16px; font-size:12px; color:#94A3B8; line-height:1.5;">
+        <strong>Built for Live Event Booths:</strong> Works 100% without Wi-Fi, resets cleanly between players, and streams live scores to a second arena display.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Countdown Overlay -->
+<section class="overlay hidden" id="countdownOverlay" style="pointer-events:none;">
+  <div class="countdown-text" id="countdownNum">3</div>
+</section>
+
+<!-- Post-Game Esports Scouting Summary -->
+<section class="overlay hidden" id="summaryOverlay">
+  <div class="summary-shell">
+    <div class="summary-top">
+      <div class="rank-badge">
+        <div class="rank-letter" id="sumRankTier">S</div>
+        <div>
+          <div style="font-size:11px; letter-spacing:2px; color:#94A3B8; font-weight:800;">POST-MATCH SCOUTING CARD</div>
+          <div style="font-size:24px; font-weight:900;" id="sumRankLabel">PRO VANGUARD</div>
+        </div>
+      </div>
+      <div class="summary-score">
+        <div class="lbl">Final Score</div>
+        <div class="big" id="sumScore">0</div>
+      </div>
+    </div>
+
+    <div class="summary-body">
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="k">Accuracy</div>
+          <div class="v" style="color:#34D399;" id="sumAcc">0%</div>
+          <div class="s" id="sumCrit">Bullseye Crit: 0%</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Median Reaction</div>
+          <div class="v" style="color:#FBBF24;" id="sumReact">--</div>
+          <div class="s">Target spawn to click</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Peak Streak</div>
+          <div class="v" style="color:#38BDF8;" id="sumStreak">0x</div>
+          <div class="s">Consecutive clean hits</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Targets Hit</div>
+          <div class="v" id="sumHits">0 / 0</div>
+          <div class="s">Clean eliminations</div>
+        </div>
+      </div>
+
+      <div class="radar-wrap">
+        <div style="font-size:10px; letter-spacing:1.8px; color:#94A3B8; font-weight:800; margin-bottom:2px;">5-AXIS SKILL PROFILE</div>
+        <canvas id="radarCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="save-bar">
+      <div class="tag-form">
+        <input class="tag-input" id="playerTagInput" maxlength="4" placeholder="TAG" autocomplete="off">
+        <button class="btn-primary" id="saveScoreBtn" style="padding:11px 20px; font-size:14px;">SAVE TO LEADERBOARD</button>
+        <span class="save-status" id="saveStatus"></span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="autoResetNotice" style="font-size:12px; color:#94A3B8;"></span>
+        <button class="btn-secondary" id="backToAttractBtn">Main Screen</button>
+        <button class="btn-primary" id="playAgainBtn" style="padding:11px 22px; font-size:14px;">PLAY AGAIN &rarr;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Booth Staff Admin Controls (Ctrl+Shift+B) -->
+<button class="staff-fab" id="staffFab" title="Booth Staff Controls (Ctrl+Shift+B)">⚙ Booth Staff</button>
+<aside class="drawer hidden" id="staffDrawer">
+  <h3>Booth Staff Kiosk Controls</h3>
+  <div class="drawer-row">
+    <span>Auto-reset after 25s idle</span>
+    <input type="checkbox" id="kioskAutoResetToggle" checked>
+  </div>
+  <div class="drawer-row">
+    <span>Shortcut</span>
+    <span style="color:#94A3B8; font-family:monospace;">Ctrl+Shift+B</span>
+  </div>
+  <div class="drawer-btns">
+    <button id="drawerMonitorBtn">📺 2nd Monitor</button>
+    <button id="exportCsvBtn">⬇ Export CSV</button>
+    <button id="seedBoardBtn">↺ Demo Scores</button>
+    <button id="wipeBoardBtn" class="danger">✕ Clear Board</button>
+  </div>
+</aside>
+
+<script type="module" src="./src/game/game.js"></script>
+</body>
+</html>
